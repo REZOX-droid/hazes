@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="HAZE — Personal AI assistant app built by Muhammad Asad Haider with Python (FastAPI), HTML, CSS, and JavaScript." />
+  <meta name="theme-color" content="#050505" />
+  <title>HAZE — Personal AI Assistant</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' rx='40' fill='%23050505'/%3E%3Cg fill='%23ffffff'%3E%3Cpath d='M100 26 A18 18 0 1 1 82 44 A18 18 0 0 1 100 26 Z M100 174 A18 18 0 1 1 118 156 A18 18 0 0 1 100 174 Z M26 100 A18 18 0 1 1 44 118 A18 18 0 0 1 26 100 Z M174 100 A18 18 0 1 1 156 82 A18 18 0 0 1 174 100 Z'/%3E%3Cpath d='M91 44 C91 74, 74 91, 44 91 L44 109 C74 109, 91 126, 91 156 L109 156 C109 126, 126 109, 156 109 L156 91 C126 91, 109 74, 109 44 Z'/%3E%3Ccircle cx='63' cy='63' r='12'/%3E%3Ccircle cx='137' cy='63' r='12'/%3E%3Ccircle cx='63' cy='137' r='12'/%3E%3Ccircle cx='137' cy='137' r='12'/%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-main: #050505;
+      --bg-secondary: #0B0B10;
+      --bg-card: #111116;
+      --text-primary: #FFFFFF;
+      --text-secondary: #A1A1AA;
+      --accent: #8B5CF6;
+      --accent-glow: rgba(139, 92, 246, 0.25);
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+      overflow-x: clip;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 1rem;
+      line-height: 1.65;
+      overflow-x: clip;
+      padding-left: var(--safe-left);
+      padding-right: var(--safe-right);
+      padding-bottom: var(--safe-bottom);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4, .brand-font {
+      font-family: 'Space Grotesk', 'Sora', sans-serif;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+    }
+
+    h1 { font-size: clamp(2.15rem, 6vw, 4.1rem); line-height: 1.08; font-weight: 700; }
+    h2 { font-size: clamp(1.65rem, 4vw, 2.65rem); line-height: 1.15; font-weight: 700; }
+    h3 { font-size: clamp(1.2rem, 2.5vw, 1.5rem); line-height: 1.25; font-weight: 600; }
+
+    p, li, td, th, label, input, textarea, select {
+      font-size: 1rem;
+      min-width: 0;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* Loader */
+    #loader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: var(--bg-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    #loader.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    #loader.is-gone {
+      display: none !important;
+    }
+    .loader-logo {
+      width: 72px;
+      height: 72px;
+      filter: drop-shadow(0 0 24px var(--accent-glow));
+      animation: breathe 2.4s ease-in-out infinite;
+    }
+
+    @keyframes breathe {
+      0%, 100% { transform: scale(0.96); opacity: 0.85; }
+      50% { transform: scale(1.04); opacity: 1; }
+    }
+
+    /* Navbar */
+    .haze-navbar {
+      position: sticky;
+      top: 0;
+      z-index: 1030;
+      background: rgba(5, 5, 5, 0.82);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding-top: calc(0.5rem + var(--safe-top));
+      padding-bottom: 0.5rem;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      min-height: 44px;
+      padding: 0.25rem 0.4rem;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    .haze-emblem {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 12px var(--accent-glow));
+    }
+
+    .nav-pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .nav-pill {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      color: var(--text-secondary);
+      font-weight: 500;
+      transition: color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .nav-pill:hover,
+    .nav-pill:focus-visible {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .nav-pill.active {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .nav-pill.active::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 6px;
+      transform: translateX(-50%);
+      width: 22px;
+      height: 2.5px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+    }
+
+    .btn-haze-primary,
+    .btn-haze-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      min-height: 44px;
+      padding: 0.65rem 1.35rem;
+      border-radius: 12px;
+      font-weight: 600;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn-haze-primary {
+      background: var(--accent);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 8px 28px var(--accent-glow);
+    }
+
+    .btn-haze-primary:hover {
+      background: #7C3AED;
+      color: #FFFFFF;
+      transform: translateY(-1px);
+    }
+
+    .btn-haze-secondary {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .btn-haze-secondary:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(139, 92, 246, 0.5);
+      color: var(--text-primary);
+    }
+
+    .navbar-toggler {
+      min-width: 44px;
+      min-height: 44px;
+      border-color: var(--border-subtle);
+    }
+
+    /* Main Container & Canvas */
+    #particles-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.55;
+    }
+
+    #app {
+      position: relative;
+      z-index: 1;
+      min-height: 70vh;
+      overflow-x: clip;
+    }
+
+    .page-section {
+      padding: clamp(2.5rem, 6vw, 5.5rem) 0;
+    }
+
+    .hero-wrap {
+      position: relative;
+      padding: clamp(3rem, 8vw, 6.5rem) 0 clamp(2.5rem, 6vw, 4.5rem);
+      overflow: hidden;
+    }
+
+    .hero-glow {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: min(560px, 95vw);
+      height: min(560px, 95vw);
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(139, 92, 246, 0.28) 0%, rgba(139, 92, 246, 0.06) 45%, transparent 72%);
+      filter: blur(28px);
+      pointer-events: none;
+      animation: breathe 6s ease-in-out infinite;
+    }
+
+    .hero-logo {
+      width: clamp(112px, 22vw, 168px);
+      height: clamp(112px, 22vw, 168px);
+      filter: drop-shadow(0 0 36px rgba(139, 92, 246, 0.45));
+      animation: breathe 5s ease-in-out infinite;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      background: rgba(139, 92, 246, 0.12);
+      border: 1px solid rgba(139, 92, 246, 0.32);
+      color: #DDD6FE;
+      font-size: 0.875rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+    }
+
+    .haze-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: clamp(1.25rem, 3vw, 1.85rem);
+      height: 100%;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .haze-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(139, 92, 246, 0.45);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    .text-secondary-muted {
+      color: var(--text-secondary);
+    }
+
+    .surface-band {
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    /* Filter Pills */
+    .filter-pill {
+      min-height: 44px;
+      padding: 0.5rem 1rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .filter-pill.active,
+    .filter-pill:hover {
+      color: #FFFFFF;
+      border-color: var(--accent);
+      background: rgba(139, 92, 246, 0.18);
+    }
+
+    /* Code blocks & tables scroll inside their own box */
+    .code-box {
+      background: #07070B;
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .code-box pre {
+      margin: 0;
+      padding: 1rem 1.15rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: #E4E4E7;
+      white-space: pre;
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      background: var(--bg-card);
+    }
+
+    .endpoint-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 1.15rem 1.25rem;
+    }
+
+    .method-badge {
+      display: inline-block;
+      font-family: ui-monospace, monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      background: rgba(139, 92, 246, 0.2);
+      color: #DDD6FE;
+      border: 1px solid rgba(139, 92, 246, 0.4);
+    }
+
+    /* Footer */
+    .haze-footer {
+      position: relative;
+      z-index: 1;
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--border-subtle);
+      padding: 3rem 0 calc(2rem + var(--safe-bottom));
+    }
+
+    .footer-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      color: var(--text-secondary);
+    }
+
+    .footer-link:hover {
+      color: var(--text-primary);
+    }
+
+    /* Touch & Reduced Motion */
+    @media (hover: none) and (pointer: coarse) {
+      #particles-canvas { display: none; }
+      .haze-card:hover,
+      .btn-haze-primary:hover { transform: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      #particles-canvas,
+      .hero-glow,
+      .hero-logo,
+      .loader-logo { animation: none !important; }
+      .haze-card,
+      .btn-haze-primary,
+      .btn-haze-secondary,
+      #loader { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Loading Screen -->
+  <div id="loader" role="status" aria-live="polite" aria-label="Loading HAZE">
+    <svg class="loader-logo" viewBox="0 0 200 200" aria-hidden="true">
+      <g fill="#FFFFFF">
+        <path d="M100 26 A18 18 0 1 1 82 44 A18 18 0 0 1 100 26 Z M100 174 A18 18 0 1 1 118 156 A18 18 0 0 1 100 174 Z M26 100 A18 18 0 1 1 44 118 A18 18 0 0 1 26 100 Z M174 100 A18 18 0 1 1 156 82 A18 18 0 0 1 174 100 Z" />
+        <path d="M91 44 C91 74, 74 91, 44 91 L44 109 C74 109, 91 126, 91 156 L109 156 C109 126, 126 109, 156 109 L156 91 C126 91, 109 74, 109 44 Z" />
+        <circle cx="63" cy="63" r="12" />
+        <circle cx="137" cy="63" r="12" />
+        <circle cx="63" cy="137" r="12" />
+        <circle cx="137" cy="137" r="12" />
+      </g>
+    </svg>
+    <span class="text-secondary-muted small">Loading HAZE…</span>
+  </div>
+
+  <canvas id="particles-canvas" aria-hidden="true"></canvas>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg haze-navbar" aria-label="Primary navigation">
+    <div class="container">
+      <a class="brand-link" href="#/home">
+        <svg class="haze-emblem" viewBox="0 0 200 200" aria-hidden="true">
+          <g fill="#FFFFFF">
+            <path d="M100 26 A18 18 0 1 1 82 44 A18 18 0 0 1 100 26 Z M100 174 A18 18 0 1 1 118 156 A18 18 0 0 1 100 174 Z M26 100 A18 18 0 1 1 44 118 A18 18 0 0 1 26 100 Z M174 100 A18 18 0 1 1 156 82 A18 18 0 0 1 174 100 Z" />
+            <path d="M91 44 C91 74, 74 91, 44 91 L44 109 C74 109, 91 126, 91 156 L109 156 C109 126, 126 109, 156 109 L156 91 C126 91, 109 74, 109 44 Z" />
+            <circle cx="63" cy="63" r="12" />
+            <circle cx="137" cy="63" r="12" />
+            <circle cx="63" cy="137" r="12" />
+            <circle cx="137" cy="137" r="12" />
+          </g>
+        </svg>
+        <span>HAZE</span>
+      </a>
+
+      <div class="d-flex align-items-center gap-2 order-lg-3">
+        <button type="button" class="btn-haze-primary try-haze-btn">Try HAZE</button>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#hazeNav" aria-controls="hazeNav" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+      </div>
+
+      <div class="collapse navbar-collapse order-lg-2" id="hazeNav">
+        <ul class="navbar-nav mx-auto nav-pill-list py-2 py-lg-0">
+          <li><a class="nav-pill" data-route="home" href="#/home">Home</a></li>
+          <li><a class="nav-pill" data-route="features" href="#/features">Features</a></li>
+          <li><a class="nav-pill" data-route="how-it-works" href="#/how-it-works">How It Works</a></li>
+          <li><a class="nav-pill" data-route="api" href="#/api">API</a></li>
+          <li><a class="nav-pill" data-route="about" href="#/about">About</a></li>
+          <li><a class="nav-pill" data-route="contact" href="#/contact">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Routed Content -->
+  <main id="app"></main>
+
+  <!-- Footer -->
+  <footer class="haze-footer">
+    <div class="container">
+      <div class="row g-4 align-items-start">
+        <div class="col-12 col-lg-5">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <svg class="haze-emblem" viewBox="0 0 200 200" aria-hidden="true">
+              <g fill="#FFFFFF">
+                <path d="M100 26 A18 18 0 1 1 82 44 A18 18 0 0 1 100 26 Z M100 174 A18 18 0 1 1 118 156 A18 18 0 0 1 100 174 Z M26 100 A18 18 0 1 1 44 118 A18 18 0 0 1 26 100 Z M174 100 A18 18 0 1 1 156 82 A18 18 0 0 1 174 100 Z" />
+                <path d="M91 44 C91 74, 74 91, 44 91 L44 109 C74 109, 91 126, 91 156 L109 156 C109 126, 126 109, 156 109 L156 91 C126 91, 109 74, 109 44 Z" />
+                <circle cx="63" cy="63" r="12" />
+                <circle cx="137" cy="63" r="12" />
+                <circle cx="63" cy="137" r="12" />
+                <circle cx="137" cy="137" r="12" />
+              </g>
+            </svg>
+            <span class="brand-font fw-bold fs-5">HAZE</span>
+          </div>
+          <p class="text-secondary-muted mb-2">Personal AI assistant app built with Python (FastAPI), HTML, CSS, and JavaScript.</p>
+          <p class="text-secondary-muted small mb-0">Built by HAIDER — Muhammad Asad Haider, Lahore, Pakistan.</p>
+        </div>
+
+        <div class="col-6 col-lg-3">
+          <div class="fw-semibold mb-2">Pages</div>
+          <div class="d-flex flex-column">
+            <a class="footer-link" href="#/home">Home</a>
+            <a class="footer-link" href="#/features">Features</a>
+            <a class="footer-link" href="#/how-it-works">How It Works</a>
+            <a class="footer-link" href="#/api">API</a>
+            <a class="footer-link" href="#/about">About</a>
+            <a class="footer-link" href="#/contact">Contact</a>
+          </div>
+        </div>
+
+        <div class="col-6 col-lg-4">
+          <div class="fw-semibold mb-2">Links</div>
+          <div class="d-flex flex-column">
+            <a class="footer-link" href="mailto:bazam8188@gmail.com">bazam8188@gmail.com</a>
+            <a class="footer-link" href="https://github.com/REZOX-droid/" target="_blank" rel="noopener noreferrer">GitHub — REZOX-droid</a>
+            <a class="footer-link" href="https://www.instagram.com/asad_khamsa/" target="_blank" rel="noopener noreferrer">Instagram — @asad_khamsa</a>
+          </div>
+        </div>
+      </div>
+
+      <hr class="border-secondary border-opacity-25 my-4" />
+      <div class="d-flex flex-column flex-sm-row justify-content-between gap-2 text-secondary-muted small">
+        <span>Copyright &copy; 2026 HAZE.</span>
+        <span>Built by HAIDER.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const DEMO_URL = "https://w8rzsrl8-8000.inc1.devtunnels.ms/";
+
+    function dismissLoader() {
+      const loader = document.getElementById("loader");
+      if (!loader) return;
+      loader.classList.add("hidden");
+      setTimeout(() => loader.classList.add("is-gone"), 380);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      setTimeout(dismissLoader, 150);
+    });
+    setTimeout(dismissLoader, 800);
+
+    const FEATURES = [
+      { title: "Streaming Chat", category: "Core", desc: "Real-time streaming conversations with saved chat history and a stop button." },
+      { title: "Code & Live Sandbox", category: "Code", desc: "Writes code and previews front-end output inside a sandboxed frame." },
+      { title: "Document Studio", category: "Docs", desc: "Exports drafts and structured notes as PDF, Word, and TXT files." },
+      { title: "Image Generation", category: "Media", desc: "Generates images from text prompts using FLUX Schnell on Cloudflare Workers AI." },
+      { title: "Image & File Reading", category: "Media", desc: "Reads uploaded documents and inspects images with Qwen vision on Groq." },
+      { title: "Web Search with Sources", category: "Search", desc: "Looks up online information and surfaces source links alongside answers." },
+      { title: "YouTube Search & Player", category: "Media", desc: "Finds relevant videos via the YouTube Data API with an in-chat player." },
+      { title: "Pakistani Listings Search", category: "Search", desc: "Searches marketplace listings across Pakistani sites such as OLX." },
+      { title: "Voice Input", category: "Core", desc: "Dictate prompts hands-free directly into the chat interface." }
+    ];
+
+    const PIPELINE = [
+      { role: "Chat", model: "Qwen3 1.7B", provider: "Ollama (local)", detail: "Handles everyday conversations and local inference." },
+      { role: "Coding", model: "Groq", provider: "Groq (OpenRouter backup)", detail: "Generates and debugs code with automatic fallback routing." },
+      { role: "Image Reading", model: "Qwen Vision", provider: "Groq", detail: "Inspects uploaded screenshots, photos, and visual details." },
+      { role: "Image Generation", model: "FLUX Schnell", provider: "Cloudflare Workers AI", detail: "Produces images from descriptive text prompts." },
+      { role: "Videos", model: "YouTube Data API", provider: "YouTube", detail: "Searches videos and embeds playback inside the app." }
+    ];
+
+    function emblemSvg(cls = "haze-emblem") {
+      return `<svg class="${cls}" viewBox="0 0 200 200" aria-hidden="true"><g fill="#FFFFFF"><path d="M100 26 A18 18 0 1 1 82 44 A18 18 0 0 1 100 26 Z M100 174 A18 18 0 1 1 118 156 A18 18 0 0 1 100 174 Z M26 100 A18 18 0 1 1 44 118 A18 18 0 0 1 26 100 Z M174 100 A18 18 0 1 1 156 82 A18 18 0 0 1 174 100 Z" /><path d="M91 44 C91 74, 74 91, 44 91 L44 109 C74 109, 91 126, 91 156 L109 156 C109 126, 126 109, 156 109 L156 91 C126 91, 109 74, 109 44 Z" /><circle cx="63" cy="63" r="12" /><circle cx="137" cy="63" r="12" /><circle cx="63" cy="137" r="12" /><circle cx="137" cy="137" r="12" /></g></svg>`;
+    }
+
+    function renderHome() {
+      return `
+        <section class="hero-wrap text-center">
+          <div class="hero-glow"></div>
+          <div class="container position-relative">
+            <div class="eyebrow mb-3">Personal AI Assistant &bull; FastAPI + Web</div>
+            <div class="d-flex justify-content-center mb-4">${emblemSvg("hero-logo")}</div>
+            <h1 class="mx-auto mb-3" style="max-width: 16ch;">HAZE</h1>
+            <p class="text-secondary-muted mx-auto mb-4" style="max-width: 58ch;">
+              A personal AI assistant app built with Python (FastAPI), HTML, CSS, and JavaScript. It started as a small fine-tuned chatbot that knew who created it.
+            </p>
+            <div class="d-flex flex-column flex-sm-row justify-content-center gap-3">
+              <button type="button" class="btn-haze-primary try-haze-btn">Try HAZE</button>
+              <a href="#/features" class="btn-haze-secondary">Explore Features</a>
+            </div>
+            <p class="text-secondary-muted small mt-3 mb-0">Demo is online only when the creator's computer is running.</p>
+          </div>
+        </section>
+
+        <section class="page-section surface-band">
+          <div class="container">
+            <div class="row g-4">
+              ${FEATURES.slice(0, 6).map(f => `
+                <div class="col-12 col-md-6 col-lg-4">
+                  <div class="haze-card">
+                    <div class="small text-uppercase mb-2" style="color:#C4B5FD;">${f.category}</div>
+                    <h3 class="mb-2">${f.title}</h3>
+                    <p class="text-secondary-muted mb-0">${f.desc}</p>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+            <div class="mt-4">
+              <a href="#/features" class="btn-haze-secondary">View All 9 Features</a>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderFeatures() {
+      const categories = ["All", "Core", "Code", "Docs", "Media", "Search"];
+      return `
+        <section class="page-section">
+          <div class="container">
+            <div class="eyebrow mb-3">Features</div>
+            <h1 class="mb-3">What HAZE Can Do</h1>
+            <p class="text-secondary-muted mb-4" style="max-width: 60ch;">
+              Tools built into the FastAPI backend and web client for chat, code, documents, media, search, and voice input.
+            </p>
+
+            <div class="d-flex flex-wrap gap-2 mb-4" id="feature-filters">
+              ${categories.map((c, i) => `<button type="button" class="filter-pill ${i === 0 ? "active" : ""}" data-cat="${c}">${c}</button>`).join("")}
+            </div>
+
+            <div class="row g-4" id="feature-grid"></div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderHowItWorks() {
+      return `
+        <section class="page-section">
+          <div class="container">
+            <div class="eyebrow mb-3">How It Works</div>
+            <h1 class="mb-3">Model Routing &amp; Stack</h1>
+            <p class="text-secondary-muted mb-4" style="max-width: 64ch;">
+              HAZE uses third-party models and local inference behind a Python (FastAPI) server with an HTML, CSS, and JavaScript frontend.
+            </p>
+
+            <div class="table-scroll mb-5">
+              <table class="table table-dark table-borderless align-middle mb-0">
+                <thead>
+                  <tr class="border-bottom border-secondary border-opacity-25">
+                    <th class="p-3">Task</th>
+                    <th class="p-3">Model / Service</th>
+                    <th class="p-3">Provider</th>
+                    <th class="p-3">Notes</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${PIPELINE.map(p => `
+                    <tr class="border-bottom border-secondary border-opacity-10">
+                      <td class="p-3 fw-semibold">${p.role}</td>
+                      <td class="p-3">${p.model}</td>
+                      <td class="p-3 text-secondary-muted">${p.provider}</td>
+                      <td class="p-3 text-secondary-muted">${p.detail}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderApi() {
+      const endpoints = [
+        { method: "POST", path: "/chat", desc: 'Send {"message": "...", "chat_id": null, "file_id": null, "search": false}. The reply streams as newline-delimited JSON.' },
+        { method: "POST", path: "/upload", desc: "Upload a file, returns file_id." },
+        { method: "GET", path: "/chats", desc: "List saved chats." },
+        { method: "GET", path: "/chats/{id}", desc: "Read one chat." },
+        { method: "DELETE", path: "/chats/{id}", desc: "Delete a chat." }
+      ];
+
+      const pyExample = `import requests
+
+url = "http://127.0.0.1:8000/chat"
+payload = {"message": "Summarize this note", "chat_id": None, "file_id": None, "search": False}
+
+with requests.post(url, json=payload, stream=True) as r:
+    for line in r.iter_lines():
+        if line:
+            print(line.decode("utf-8"))`;
+
+      const jsExample = `const res = await fetch("http://127.0.0.1:8000/chat", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ message: "Hello HAZE", chat_id: null, file_id: null, search: false })
+});
+const reader = res.body.getReader();
+const decoder = new TextDecoder();
+while (true) {
+  const { value, done } = await reader.read();
+  if (done) break;
+  console.log(decoder.decode(value, { stream: true }));
+}`;
+
+      return `
+        <section class="page-section">
+          <div class="container">
+            <div class="eyebrow mb-3">Local API, public access coming soon</div>
+            <h1 class="mb-3">HAZE API Endpoints</h1>
+            <p class="text-secondary-muted mb-4" style="max-width: 62ch;">
+              Documentation for the local FastAPI backend running on <code>http://127.0.0.1:8000</code>.
+            </p>
+
+            <div class="d-flex flex-column gap-3 mb-5">
+              ${endpoints.map(ep => `
+                <div class="endpoint-card">
+                  <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                    <span class="method-badge">${ep.method}</span>
+                    <code class="text-white">${ep.path}</code>
+                  </div>
+                  <p class="text-secondary-muted mb-0">${ep.desc}</p>
+                </div>
+              `).join("")}
+            </div>
+
+            <div class="row g-4">
+              <div class="col-12 col-lg-6">
+                <h3 class="mb-2">Python Example</h3>
+                <div class="code-box"><pre>${escapeHtml(pyExample)}</pre></div>
+              </div>
+              <div class="col-12 col-lg-6">
+                <h3 class="mb-2">JavaScript Example</h3>
+                <div class="code-box"><pre>${escapeHtml(jsExample)}</pre></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderAbout() {
+      return `
+        <section class="page-section">
+          <div class="container">
+            <div class="eyebrow mb-3">About</div>
+            <h1 class="mb-3">Muhammad Asad Haider</h1>
+            <p class="text-secondary-muted mb-4" style="max-width: 64ch;">
+              BS Information Technology student and hobbyist web developer based in Lahore, Pakistan.
+              HAZE started as a small fine-tuned chatbot that knew who created it and grew into a personal assistant app built with Python (FastAPI), HTML, CSS, and JavaScript.
+            </p>
+            <div class="row g-4">
+              <div class="col-12 col-md-6">
+                <div class="haze-card">
+                  <h3 class="mb-2">Creator</h3>
+                  <p class="text-secondary-muted mb-0">Muhammad Asad Haider &bull; Lahore, Pakistan</p>
+                </div>
+              </div>
+              <div class="col-12 col-md-6">
+                <div class="haze-card">
+                  <h3 class="mb-2">Stack</h3>
+                  <p class="text-secondary-muted mb-0">Python (FastAPI), HTML, CSS, JavaScript, Ollama, Groq, OpenRouter, Cloudflare Workers AI, YouTube Data API.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderContact() {
+      return `
+        <section class="page-section">
+          <div class="container">
+            <div class="eyebrow mb-3">Contact</div>
+            <h1 class="mb-3">Get in Touch</h1>
+            <p class="text-secondary-muted mb-4" style="max-width: 56ch;">
+              Reach out by email or follow ongoing builds on GitHub and Instagram.
+            </p>
+            <div class="row g-4">
+              <div class="col-12 col-md-4">
+                <div class="haze-card">
+                  <h3 class="mb-2">Email</h3>
+                  <a class="text-secondary-muted" href="mailto:bazam8188@gmail.com">bazam8188@gmail.com</a>
+                </div>
+              </div>
+              <div class="col-12 col-md-4">
+                <div class="haze-card">
+                  <h3 class="mb-2">GitHub</h3>
+                  <a class="text-secondary-muted" href="https://github.com/REZOX-droid/" target="_blank" rel="noopener noreferrer">github.com/REZOX-droid</a>
+                </div>
+              </div>
+              <div class="col-12 col-md-4">
+                <div class="haze-card">
+                  <h3 class="mb-2">Instagram</h3>
+                  <a class="text-secondary-muted" href="https://www.instagram.com/asad_khamsa/" target="_blank" rel="noopener noreferrer">instagram.com/asad_khamsa</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    const ROUTES = {
+      home: renderHome,
+      features: renderFeatures,
+      "how-it-works": renderHowItWorks,
+      api: renderApi,
+      about: renderAbout,
+      contact: renderContact
+    };
+
+    function getRoute() {
+      const raw = (location.hash || "#/home").replace(/^#\/?/, "").split("?")[0];
+      return ROUTES[raw] ? raw : "home";
+    }
+
+    function bindFeatureFilters() {
+      const grid = document.getElementById("feature-grid");
+      const pills = document.querySelectorAll("#feature-filters .filter-pill");
+      if (!grid || !pills.length) return;
+
+      const draw = (cat) => {
+        const items = cat === "All" ? FEATURES : FEATURES.filter(f => f.category === cat);
+        grid.innerHTML = items.map(f => `
+          <div class="col-12 col-md-6 col-lg-4">
+            <div class="haze-card">
+              <div class="small text-uppercase mb-2" style="color:#C4B5FD;">${f.category}</div>
+              <h3 class="mb-2">${f.title}</h3>
+              <p class="text-secondary-muted mb-0">${f.desc}</p>
+            </div>
+          </div>
+        `).join("");
+      };
+
+      pills.forEach(btn => {
+        btn.addEventListener("click", () => {
+          pills.forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          draw(btn.dataset.cat);
+        });
+      });
+
+      draw("All");
+    }
+
+    function renderApp() {
+      const route = getRoute();
+      const app = document.getElementById("app");
+      app.innerHTML = ROUTES[route]();
+
+      document.querySelectorAll(".nav-pill").forEach(link => {
+        link.classList.toggle("active", link.dataset.route === route);
+      });
+
+      const collapseEl = document.getElementById("hazeNav");
+      if (collapseEl && collapseEl.classList.contains("show") && window.bootstrap) {
+        const instance = bootstrap.Collapse.getInstance(collapseEl) || new bootstrap.Collapse(collapseEl, { toggle: false });
+        instance.hide();
+      }
+
+      bindFeatureFilters();
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
+
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest(".try-haze-btn");
+      if (btn && DEMO_URL) {
+        window.open(DEMO_URL, "_blank", "noopener,noreferrer");
+      }
+    });
+
+    window.addEventListener("hashchange", renderApp);
+    renderApp();
+
+    // Lightweight particle canvas on desktop
+    (function initParticles() {
+      if (window.matchMedia("(hover: none) and (pointer: coarse)").matches) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const canvas = document.getElementById("particles-canvas");
+      const ctx = canvas.getContext("2d");
+      let w = (canvas.width = window.innerWidth);
+      let h = (canvas.height = window.innerHeight);
+
+      const dots = Array.from({ length: 36 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 1.6 + 0.6,
+        vx: (Math.random() - 0.5) * 0.25,
+        vy: (Math.random() - 0.5) * 0.25
+      }));
+
+      window.addEventListener("resize", () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      });
+
+      function tick() {
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = "rgba(139, 92, 246, 0.55)";
+        for (const d of dots) {
+          d.x = (d.x + d.vx + w) % w;
+          d.y = (d.y + d.vy + h) % h;
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
